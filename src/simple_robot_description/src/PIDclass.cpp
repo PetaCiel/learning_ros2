@@ -1,7 +1,21 @@
 #include "PIDclass.h"
 
+
+PID::PID()
+{
+    Kp = 3.0;
+    Ki = 0.0;
+    Kd = 0.0;
+    int_time = 0.1;
+
+    preError = 0.0; // 1個前のエラーの値
+    intError = 0.0; // 積分値の初期化
+
+    init_done = false;
+}
+
 // コンストラクタPIDパラメータを引数を用いて初期化する
-PID::PID(float xKp, float xKi, float xKd, float xint_time)
+PID::PID(double xKp, double xKi, double xKd, double xint_time)
 {
     Kp = xKp;
     Ki = xKi;
@@ -14,7 +28,7 @@ PID::PID(float xKp, float xKi, float xKd, float xint_time)
     init_done = false;
 }
 
-void PID::PIDinit(float ref, float act)
+void PID::PIDinit(double ref, double act)
 {
     preError = ref - act;
     intError = 0.0; // 積分値の初期化
@@ -23,10 +37,10 @@ void PID::PIDinit(float ref, float act)
 }
 
 // PID制御の実体部
-float PID::getCmd(float ref, float act, float maxcmd)
+double PID::getCmd(double ref, double act, double maxcmd)
 {
-    float cmd = 0.0;
-    float Error, dError;
+    double cmd = 0.0;
+    double Error, dError;
 //    cmd = 0.0;//速度制御用にこの処理をコメントアウトしている（位置制御の時にはコメントアウトを解除したほうがいい）
 
     if(init_done) {
@@ -47,7 +61,7 @@ float PID::getCmd(float ref, float act, float maxcmd)
     return cmd;
 }
 
-void PID::setPara(float xKp, float xKi, float xKd)
+void PID::setPara(double xKp, double xKi, double xKd)
 {
     Kp = xKp;
     Ki = xKi;

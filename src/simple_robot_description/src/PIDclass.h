@@ -4,18 +4,19 @@
 class PID
 {
 public:
-    PID(float xKp, float xKi, float xKd, float xint_time);
-    float getCmd(float ref, float act, float maxcmd);
-    void PIDinit(float ref, float act);
-    void setPara(float xKp, float xKi, float xKd);
+    PID();
+    PID(double xKp, double xKi, double xKd, double xint_time);
+    double getCmd(double ref, double act, double maxcmd);
+    void PIDinit(double ref, double act);
+    void setPara(double xKp, double xKi, double xKd);
 
 private:
-    float preError;
-    float intError;
-    float Kp;
-    float Ki;
-    float Kd;
-    float int_time;
+    double preError;
+    double intError;
+    double Kp;
+    double Ki;
+    double Kd;
+    double int_time;
     
     bool init_done;
     

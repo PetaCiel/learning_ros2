@@ -10,6 +10,8 @@ find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
+find_package(nav_msgs REQUIRED)
+find_package(tf2 REQUIRED)
 
 add_executable(simple_timer_driver src/simple_timer_driver.cpp)
 ament_target_dependencies(simple_timer_driver rclcpp geometry_msgs)
@@ -18,7 +20,7 @@ ament_target_dependencies(simple_timer_cmd rclcpp geometry_msgs std_msgs)
 
 
 add_executable(pid_controll src/pid_controll.cpp src/PIDclass.cpp)
-ament_target_dependencies(pid_controll rclcpp geometry_msgs std_msgs)
+ament_target_dependencies(pid_controll rclcpp geometry_msgs std_msgs nav_msgs tf2)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
@@ -42,6 +44,7 @@ install(
 install(TARGETS
   simple_timer_driver
   simple_timer_cmd
+  pid_controll
   DESTINATION lib/${PROJECT_NAME}
 )
 
