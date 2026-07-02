@@ -14,7 +14,7 @@ PID::PID(float xKp, float xKi, float xKd, float xint_time)
     init_done = false;
 }
 
-float PID::PIDinit(float ref, float act)
+void PID::PIDinit(float ref, float act)
 {
     preError = ref - act;
     intError = 0.0; // 積分値の初期化
@@ -25,7 +25,8 @@ float PID::PIDinit(float ref, float act)
 // PID制御の実体部
 float PID::getCmd(float ref, float act, float maxcmd)
 {
-    float cmd, Error, dError;
+    float cmd = 0.0;
+    float Error, dError;
 //    cmd = 0.0;//速度制御用にこの処理をコメントアウトしている（位置制御の時にはコメントアウトを解除したほうがいい）
 
     if(init_done) {

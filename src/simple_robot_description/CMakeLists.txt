@@ -16,6 +16,10 @@ ament_target_dependencies(simple_timer_driver rclcpp geometry_msgs)
 add_executable(simple_timer_cmd src/simple_timer_cmd.cpp)
 ament_target_dependencies(simple_timer_cmd rclcpp geometry_msgs std_msgs)
 
+
+add_executable(pid_controll src/pid_controll.cpp src/PIDclass.cpp)
+ament_target_dependencies(pid_controll rclcpp geometry_msgs std_msgs)
+
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
   # the following line skips the linter which checks for copyrights
@@ -28,11 +32,13 @@ if(BUILD_TESTING)
   ament_lint_auto_find_test_dependencies()
 endif()
 
+#launchファイルとurdfファイルをインストール
 install(
   DIRECTORY urdf launch
   DESTINATION share/${PROJECT_NAME}
 )
 
+#各srcディレクトリの中にあるcppファイルをビルド対象にする
 install(TARGETS
   simple_timer_driver
   simple_timer_cmd

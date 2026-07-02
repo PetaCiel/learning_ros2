@@ -1,14 +1,12 @@
 #ifndef PIDCLASS_h
 #define PIDCLASS_h
 
-#include "Arduino.h"
-
 class PID
 {
 public:
     PID(float xKp, float xKi, float xKd, float xint_time);
     float getCmd(float ref, float act, float maxcmd);
-    float PIDinit(float ref, float act);
+    void PIDinit(float ref, float act);
     void setPara(float xKp, float xKi, float xKd);
 
 private:
@@ -19,7 +17,7 @@ private:
     float Kd;
     float int_time;
     
-    boolean init_done;
+    bool init_done;
     
 };
 
