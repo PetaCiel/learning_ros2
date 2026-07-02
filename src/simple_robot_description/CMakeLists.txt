@@ -9,9 +9,12 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(geometry_msgs REQUIRED)
+find_package(std_msgs REQUIRED)
 
 add_executable(simple_timer_driver src/simple_timer_driver.cpp)
 ament_target_dependencies(simple_timer_driver rclcpp geometry_msgs)
+add_executable(simple_timer_cmd src/simple_timer_cmd.cpp)
+ament_target_dependencies(simple_timer_cmd rclcpp geometry_msgs std_msgs)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
@@ -32,6 +35,7 @@ install(
 
 install(TARGETS
   simple_timer_driver
+  simple_timer_cmd
   DESTINATION lib/${PROJECT_NAME}
 )
 
