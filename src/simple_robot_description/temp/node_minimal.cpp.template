@@ -1,0 +1,25 @@
+// #include <chrono>
+// #include <functional>
+#include <memory>
+#include "rclcpp/rclcpp.hpp"
+
+
+
+// using namespace std::chrono_literals;
+
+
+class Temp final : public rclcpp::Node {
+public:
+    Temp() : rclcpp::Node("temp") {
+        RCLCPP_INFO(this->get_logger(), "node start");
+    }
+private:
+};
+
+
+int main(int argc, char * argv[]) {
+    rclcpp::init(argc, argv);
+    rclcpp::spin(std::make_shared<Temp>());
+    rclcpp::shutdown();
+    return 0;
+}

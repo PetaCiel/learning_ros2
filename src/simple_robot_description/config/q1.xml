@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<root main_tree_to_execute="BehaviorTree">
+    <!-- ////////// -->
+    <BehaviorTree ID="BehaviorTree">
+        <Sequence>
+            <Action ID="Move" To="A"/>
+            <Action ID="LightOn"/>
+            <Action ID="Wait" time="3"/>
+            <Action ID="Move" To="B"/>
+        </Sequence>
+    </BehaviorTree>
+    <!-- ////////// -->
+    <TreeNodesModel>
+        <Action ID="LightOn"/>
+        <Action ID="Move">
+            <input_port name="To"/>
+        </Action>
+        <Action ID="Wait">
+            <input_port name="time"/>
+        </Action>
+    </TreeNodesModel>
+    <!-- ////////// -->
+</root>

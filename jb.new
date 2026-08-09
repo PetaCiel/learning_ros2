@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage:
+  jb                         ワークスペース全体をビルド
+  jb PACKAGE...              PACKAGEと、その依存パッケージをビルド
+  jb PACKAGE... -- OPTIONS   OPTIONSをcolcon buildへ渡す
+  jb --help                  このヘルプを表示
+
+Examples:
+  jb
+  jb simple_robot_msgs
+  jb simple_robot_description
+  jb simple_robot_msgs simple_robot_description
+  jb simple_robot_description -- --cmake-clean-cache
+  JB_WORKERS=4 jb
+
+Environment:
+  JB_WORKERS                 同時にビルドするパッケージ数（既定値: 1）
+EOF
+}
+
+case "${1:-}" in
+  -h|--help)
+    usage
+    exit 0
+    ;;
+esac
+
+workers="${JB_WORKERS:-1}"
+if [[ ! "$workers" =~ ^[1-9][0-9]*$ ]]; then
+  printf 'jb: JB_WORKERS must be a positive integer: %s\n' "$workers" >&2
+  exit 2
+fi
+
+packages=()
+extra_args=()
+
+while (($# > 0)); do
+  case "$1" in
+    --)
+      shift
+      extra_args=("$@")
+      break
+      ;;
+    -*)
+      printf 'jb: unknown option: %s\n' "$1" >&2
+      printf 'Use "jb --help" for usage, or put colcon options after "--".\n' >&2
+      exit 2
+      ;;
+    *)
+      packages+=("$1")
+      shift
+      ;;
+  esac
+done
+
+command=(
+  colcon build
+  --symlink-install
+  --parallel-workers "$workers"
+)
+
+if ((${#packages[@]} > 0)); then
+  command+=(--packages-up-to "${packages[@]}")
+fi
+
+command+=("${extra_args[@]}")
+
+printf 'Running:' >&2
+printf ' %q' "${command[@]}" >&2
+printf '\n' >&2
+
+exec "${command[@]}"

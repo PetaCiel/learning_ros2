@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<root main_tree_to_execute="BehaviorTree">
+    <!-- ////////// -->
+    <BehaviorTree ID="BehaviorTree">
+        <Fallback>
+            <Inverter>
+                <Action ID="ClosedDoor"/>
+            </Inverter>
+            <Action ID="OpenDoor"/>
+        </Fallback>
+    </BehaviorTree>
+    <!-- ////////// -->
+    <TreeNodesModel>
+        <Action ID="ClosedDoor"/>
+        <Action ID="Drop">
+            <input_port name="Subject"/>
+        </Action>
+        <Action ID="LightOn">
+            <input_port name="time"/>
+        </Action>
+        <Action ID="Move">
+            <input_port name="To"/>
+        </Action>
+        <Condition ID="ObjectFound"/>
+        <Action ID="OpenDoor"/>
+        <Action ID="Pick">
+            <input_port name="subject"/>
+        </Action>
+        <Action ID="Rotate">
+            <input_port name="To_deg"/>
+        </Action>
+        <Action ID="SearchOject"/>
+        <Action ID="Wait">
+            <input_port name="time"/>
+        </Action>
+    </TreeNodesModel>
+    <!-- ////////// -->
+</root>

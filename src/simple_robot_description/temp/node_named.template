@@ -1,0 +1,31 @@
+// #include <chrono>
+// #include <functional>
+#include <memory>
+#include "rclcpp/rclcpp.hpp"
+
+
+
+// using namespace std::chrono_literals;
+
+
+namespace{
+    constexpr char kNodeName[] = "replace_me"; //ここのみ適宜変更
+    //class名は変更する必要なし
+    class ExecNode final : public rclcpp::Node {
+    public:
+        ExecNode() : rclcpp::Node(kNodeName) {
+            RCLCPP_INFO(this->get_logger(), "%s start", kNodeName);
+        }
+    private:
+        //各処理
+    };
+} //namespace
+
+
+
+int main(int argc, char * argv[]) {
+    rclcpp::init(argc, argv);
+    rclcpp::spin(std::make_shared<ExecNode>());
+    rclcpp::shutdown();
+    return 0;
+}

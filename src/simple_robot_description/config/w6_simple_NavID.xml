@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<root main_tree_to_execute="BehaviorTree">
+    <!-- ////////// -->
+    <BehaviorTree ID="BehaviorTree">
+        <Sequence>
+            <Action ID="NavId" PathId="0"/>
+            <Action ID="EsePID" x="-5" y="15" yaw="3.14"/>
+            <Action ID="EsePID" x="5" y="15" yaw="3.14"/>
+            <Action ID="EsePID" x="0" y="10" yaw="3.14"/>
+            <Action ID="NavId" PathId="1"/>
+            <Action ID="EsePID" x="5" y="-5" yaw="0"/>
+            <Action ID="EsePID" x="-5" y="-5" yaw="0"/>
+            <Action ID="EsePID" x="0" y="0" yaw="0"/>
+        </Sequence>
+    </BehaviorTree>
+    <!-- ////////// -->
+    <TreeNodesModel>
+        <Action ID="EsePID">
+            <input_port name="x"/>
+            <input_port name="y"/>
+            <input_port name="yaw"/>
+        </Action>
+        <Action ID="MoveRotatePID">
+            <input_port name="x"/>
+            <input_port name="y"/>
+            <input_port name="yaw"/>
+        </Action>
+        <Action ID="NavId">
+            <input_port name="PathId"/>
+        </Action>
+    </TreeNodesModel>
+    <!-- ////////// -->
+</root>

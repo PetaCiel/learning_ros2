@@ -1,0 +1,528 @@
+<?xml version="1.0"?>
+<robot name="odm_robot" xmlns:xacro="http://ros.org/wiki/xacro">
+  <!-- Defaults preserve the original, ideal /odom behavior. -->
+  <xacro:arg name="odom_topic" default="odom"/>
+  <xacro:arg name="publish_odom_tf" default="true"/>
+  <xacro:arg name="odometry_frame" default="odom"/>
+  <xacro:arg name="counterweight_enabled" default="false"/>
+
+  <material name="blue"><color rgba="0 0 0.8 0.5"/></material>
+
+  <xacro:property name="base_above"  value="0.05"/>
+  <xacro:property name="base_width"  value="0.6"/>
+  <xacro:property name="base_length" value="0.6"/>
+  <xacro:property name="base_height" value="0.02"/>
+
+  <xacro:property name="wheel_diam"  value="0.03"/>
+
+  <xacro:property name="able_range" value="${radians(206)}"/>
+  <xacro:property name="dist_wheel" value="${0.54*base_width}"/>
+  
+  <xacro:property name="pole_max_length"  value="0.6"/>
+  <xacro:property name="pole_pos_x"  value="-0.3"/>
+  <xacro:property name="pole_pos_y" value="0.0"/>
+
+  <xacro:property name="up_limit"  value="${pole_max_length-0.1}"/>
+  <xacro:property name="dw_limit"  value="0.1"/>
+  
+  <!-- Two radial arms. Change this angle to update their fixed separation. -->
+  <xacro:property name="arm_length" value="0.185"/>
+  <xacro:property name="arm_separation_angle" value="${radians(120)}"/>
+  <xacro:property name="arm_radius" value="0.015"/>
+  <xacro:property name="arm_mass" value="1.5"/>
+  <xacro:property name="hand_radius" value="0.05"/>
+  <xacro:property name="hand_length" value="0.05"/>
+  <xacro:property name="hand_mass" value="0.7"/>
+
+  <!-- Counterweight sizing balances the vector sum of both arm/hand first moments. -->
+  <xacro:property name="counterweight_distance" value="${arm_length}"/>
+  <xacro:property name="counterweight_radius" value="0.04"/>
+  <xacro:property name="counterweight_height" value="0.03"/>
+  <xacro:property name="arm_first_moment"
+                  value="${arm_mass*arm_length/2 + hand_mass*arm_length}"/>
+  <xacro:property name="arm_moment_x"
+                  value="${arm_first_moment*(1 + cos(arm_separation_angle))}"/>
+  <xacro:property name="arm_moment_y"
+                  value="${arm_first_moment*sin(arm_separation_angle)}"/>
+  <xacro:property name="counterweight_mass"
+                  value="${sqrt(arm_moment_x*arm_moment_x + arm_moment_y*arm_moment_y)/counterweight_distance}"/>
+  <xacro:property name="counterweight_yaw"
+                  value="${atan2(arm_moment_y, arm_moment_x) + pi}"/>
+
+  <xacro:property name="shoot_above"  value="0.15"/>
+  <xacro:property name="shoot_height"  value="${shoot_above - base_above}"/>
+
+  <xacro:property name="shoot_base_x" value="${pole_pos_x+arm_length}"/>
+
+  <xacro:property name="shooting_x"  value="0.5"/>
+
+
+
+  <link name="base_link"/>
+  <joint name="body_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="body_link"/>
+    <origin xyz="0 0 ${base_above}" rpy="0 0 0"/>
+  </joint>
+  <link name="body_link">
+    <visual>
+      <geometry>
+      <!-- 0.8 -->
+        <!-- <cylinder radius="0.10" length="0.02"/> -->
+      <box size="${base_width} ${base_length} ${base_height}"/>
+      </geometry>
+      <material name="blue">
+        <!-- <color rgba="0.5 0.5 0.5 1.0"/> -->
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <!-- <cylinder radius="0.10" length="0.02"/> -->
+      <box size="${base_width} ${base_length} ${base_height}"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <!-- Mass is 2.0 kg. This provides inertia for the Force control -->
+      <mass value="2.0"/>
+      <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"/>
+    </inertial>  
+  </link>
+
+  <gazebo reference="body_link">
+    <material>Gazebo/White</material>
+  </gazebo>
+
+
+
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="lidar_link"/>
+    <origin xyz="${base_width/2 + (base_length/2) / tan(pi - (able_range/2))} 0 0.045" rpy="0 0 0"/>
+  </joint>
+  <link name="lidar_link">
+    <visual>
+      <geometry>
+        <cylinder radius="0.04" length="0.04"/>
+      </geometry>
+      <material name="gray">
+        <color rgba="0.5 0.5 0.5 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="0.04" length="0.04"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <!-- Mass is 2.0 kg. This provides inertia for the Force control -->
+      <mass value="2.0"/>
+      <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"/>
+    </inertial>  
+  </link>
+
+  <gazebo reference="lidar_link">
+    <material>Gazebo/Grey</material>
+    <sensor name="lidar_sensor" type="ray">
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <update_rate>40.0</update_rate>
+
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>1081</samples>
+            <resolution>1</resolution>
+            <min_angle>-2.35619449</min_angle>
+            <max_angle>2.35619449</max_angle>
+          </horizontal>
+        </scan>
+
+        <range>
+          <min>0.10</min>
+          <max>30.0</max>
+          <resolution>0.001</resolution>
+        </range>
+
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.0</stddev>
+        </noise>
+      </ray>
+
+      <plugin name="gazebo_ros_laser_controller" filename="libgazebo_ros_ray_sensor.so">
+        <ros>
+          <remapping>~/out:=scan</remapping>
+        </ros>
+
+        <output_type>sensor_msgs/LaserScan</output_type>
+        <frame_name>lidar_link</frame_name>
+      </plugin>
+
+    </sensor>
+  </gazebo>  
+  
+
+
+
+
+
+
+  <!-- Wheel Macro -->
+  <xacro:macro name="omni_wheel" params="prefix angle">
+    <link name="${prefix}_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_diam}" length="0.015"/>
+        </geometry>
+        <material name="black">
+          <color rgba="0.1 0.1 0.1 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="0.03" length="0.015"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <mass value="0.1"/>
+        <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+      </inertial>
+    </link>
+
+    <!-- Wheels are continuous to prevent Gazebo from lumping them and losing their zero-friction property -->
+    <joint name="${prefix}_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${prefix}_link"/>
+      <origin xyz="${dist_wheel * cos(angle)} ${dist_wheel * sin(angle)} ${wheel_diam}" rpy="0 0 ${angle + pi/2}"/>
+      <axis xyz="0 1 0"/>
+    </joint>
+
+    <gazebo reference="${prefix}_link">
+      <!-- Zero friction so they slide perfectly on the ground -->
+      <mu1>0.0</mu1>
+      <mu2>0.0</mu2>
+      <material>Gazebo/Black</material>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:omni_wheel prefix="wheel0" angle="${radians(45)}"/>
+  <xacro:omni_wheel prefix="wheel1" angle="${radians(135)}"/>
+  <xacro:omni_wheel prefix="wheel2" angle="${radians(225)}"/>
+  <xacro:omni_wheel prefix="wheel3" angle="${radians(315)}"/>
+
+
+
+  <!-- 垂直棒のジョイント設定 -->
+  <joint name="mast_joint" type="fixed">
+    <parent link="body_link"/>
+    <child link="mast_link"/>
+    <!-- The mast starts at the center height of body_link and extends upward. -->
+    <origin xyz="${pole_pos_x} ${pole_pos_y} ${pole_max_length/2}" rpy="0 0 0"/>
+  </joint>
+  <!-- 垂直棒の構造設定 -->
+  <link name="mast_link">
+    <visual>
+      <geometry>
+        <cylinder radius="0.02" length="${pole_max_length}"/>
+      </geometry>
+      <material name="mast_blue">
+        <color rgba="0.15 0.35 0.8 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="0.02" length="${pole_max_length}"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="5.0"/>
+      <inertia ixx="0.4667" ixy="0" ixz="0" iyy="0.4667" iyz="0" izz="0.1"/>
+    </inertial>
+  </link>
+
+  <gazebo reference="mast_link">
+    <material>Gazebo/White</material>
+  </gazebo>
+
+
+  <!-- 腕の昇降ジョイント -->
+  <joint name="arm_lift_joint" type="prismatic">
+    <parent link="mast_link"/>
+    <child link="arm_carriage_link"/>
+    <origin xyz="0 0 ${-pole_max_length/2}" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="${dw_limit}" upper="${up_limit}" effort="500.0" velocity="0.3"/>
+    <dynamics damping="5.0" friction="1.0"/>
+  </joint>
+  <!-- 腕の昇降構造設定 -->
+  <link name="arm_carriage_link">
+    <visual>
+      <geometry>
+        <cylinder radius="0.04" length="0.03"/>
+      </geometry>
+      <material name="carriage_dark">
+        <color rgba="0.12 0.12 0.16 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="0.04" length="0.03"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.8"/>
+      <inertia ixx="0.0045" ixy="0" ixz="0"
+               iyy="0.0045" iyz="0" izz="0.008"/>
+    </inertial>
+  </link>
+
+  <gazebo reference="arm_carriage_link">
+    <material>Gazebo/Grey</material>
+  </gazebo>
+
+  <!-- A single rotating hub keeps both arms at a mechanically fixed angle. -->
+  <joint name="arm_yaw_joint" type="continuous">
+    <parent link="arm_carriage_link"/>
+    <child link="arm_rotor_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="300.0" velocity="1.5"/>
+    <dynamics damping="1.0" friction="0.2"/>
+  </joint>
+
+  <link name="arm_rotor_link">
+    <visual>
+      <geometry>
+        <cylinder radius="0.045" length="0.025"/>
+      </geometry>
+      <material name="rotor_dark">
+        <color rgba="0.12 0.12 0.16 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="0.045" length="0.025"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.2"/>
+      <inertia ixx="0.000116" ixy="0" ixz="0"
+               iyy="0.000116" iyz="0" izz="0.000203"/>
+    </inertial>
+  </link>
+
+  <gazebo reference="arm_rotor_link">
+    <material>Gazebo/Grey</material>
+  </gazebo>
+
+  <xacro:macro name="arm_with_hand" params="prefix yaw">
+    <joint name="${prefix}_mount_joint" type="fixed">
+      <parent link="arm_rotor_link"/>
+      <child link="${prefix}_arm_link"/>
+      <origin xyz="0 0 0" rpy="0 0 ${yaw}"/>
+    </joint>
+
+    <link name="${prefix}_arm_link">
+      <visual>
+        <origin xyz="${arm_length/2} 0 0" rpy="0 ${pi/2} 0"/>
+        <geometry>
+          <cylinder radius="${arm_radius}" length="${arm_length}"/>
+        </geometry>
+        <material name="boom_orange">
+          <color rgba="0.95 0.45 0.08 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="${arm_length/2} 0 0" rpy="0 ${pi/2} 0"/>
+        <geometry>
+          <cylinder radius="${arm_radius}" length="${arm_length}"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <origin xyz="${arm_length/2} 0 0" rpy="0 0 0"/>
+        <mass value="${arm_mass}"/>
+        <inertia ixx="${arm_mass*arm_radius*arm_radius/2}" ixy="0" ixz="0"
+                 iyy="${arm_mass*(3*arm_radius*arm_radius + arm_length*arm_length)/12}"
+                 iyz="0"
+                 izz="${arm_mass*(3*arm_radius*arm_radius + arm_length*arm_length)/12}"/>
+      </inertial>
+    </link>
+
+    <joint name="${prefix}_hand_joint" type="fixed">
+      <parent link="${prefix}_arm_link"/>
+      <child link="${prefix}_hand_link"/>
+      <origin xyz="${arm_length} 0 0" rpy="0 0 0"/>
+    </joint>
+
+    <link name="${prefix}_hand_link">
+      <visual>
+        <geometry>
+          <cylinder radius="${hand_radius}" length="${hand_length}"/>
+        </geometry>
+        <material name="hand_gray">
+          <color rgba="0.35 0.35 0.4 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <geometry>
+          <cylinder radius="${hand_radius}" length="${hand_length}"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <mass value="${hand_mass}"/>
+        <inertia ixx="${hand_mass*(3*hand_radius*hand_radius + hand_length*hand_length)/12}"
+                 ixy="0" ixz="0"
+                 iyy="${hand_mass*(3*hand_radius*hand_radius + hand_length*hand_length)/12}"
+                 iyz="0" izz="${hand_mass*hand_radius*hand_radius/2}"/>
+      </inertial>
+    </link>
+
+    <gazebo reference="${prefix}_arm_link">
+      <material>Gazebo/Orange</material>
+    </gazebo>
+    <gazebo reference="${prefix}_hand_link">
+      <material>Gazebo/Grey</material>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:arm_with_hand prefix="arm0" yaw="0"/>
+  <xacro:arm_with_hand prefix="arm1" yaw="${arm_separation_angle}"/>
+
+  <xacro:if value="$(arg counterweight_enabled)">
+    <joint name="counterweight_joint" type="fixed">
+      <parent link="arm_rotor_link"/>
+      <child link="counterweight_link"/>
+      <origin xyz="0 0 0" rpy="0 0 ${counterweight_yaw}"/>
+    </joint>
+    <link name="counterweight_link">
+      <visual>
+        <origin xyz="${counterweight_distance} 0 0" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="${counterweight_radius}" length="${counterweight_height}"/>
+        </geometry>
+        <material name="counterweight_dark">
+          <color rgba="0.18 0.18 0.2 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="${counterweight_distance} 0 0" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="${counterweight_radius}" length="${counterweight_height}"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <origin xyz="${counterweight_distance} 0 0" rpy="0 0 0"/>
+        <mass value="${counterweight_mass}"/>
+        <inertia ixx="${counterweight_mass*(3*counterweight_radius*counterweight_radius + counterweight_height*counterweight_height)/12}"
+                 ixy="0" ixz="0"
+                 iyy="${counterweight_mass*(3*counterweight_radius*counterweight_radius + counterweight_height*counterweight_height)/12}"
+                 iyz="0" izz="${counterweight_mass*counterweight_radius*counterweight_radius/2}"/>
+      </inertial>
+    </link>
+    <gazebo reference="counterweight_link">
+      <material>Gazebo/Black</material>
+    </gazebo>
+  </xacro:if>
+  
+
+  <joint name="shoot_base_joint" type="fixed">
+    <parent link="body_link"/>
+    <child  link="shoot_base_link"/>
+    <origin xyz="${shoot_base_x} 0 ${shoot_height/2}" rpy="0 0 0"/>
+  </joint>
+  <link name="shoot_base_link">
+    <visual>
+      <geometry>
+      <!-- 0.8 -->
+        <!-- <cylinder radius="0.10" length="0.02"/> -->
+      <box size="0.12 0.12 ${shoot_height}"/>
+      </geometry>
+      <material name="blue">
+        <!-- <color rgba="0.5 0.5 0.5 1.0"/> -->
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <!-- <cylinder radius="0.10" length="0.02"/> -->
+      <box size="0.12 0.12 ${shoot_height}"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <!-- Mass is 2.0 kg. This provides inertia for the Force control -->
+      <mass value="2.0"/>
+      <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"/>
+    </inertial>  
+  </link>
+
+  <gazebo reference="shoot_base_link">
+    <material>Gazebo/Orange</material>
+  </gazebo>
+  
+
+  <!-- 腕の回転ジョイント -->
+  <joint name="shooting_joint" type="revolute">
+    <parent link="shoot_base_link"/>
+    <child link="shooting_link"/>
+    <origin xyz="0 0 0.06" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="${radians(10.0)}" upper="${radians(30.0)}" effort="20.0" velocity="0.3"/>
+    <dynamics damping="1.0" friction="0.2"/>
+  </joint>
+  <!-- 腕の構造設定 -->
+  <link name="shooting_link">
+    <visual>
+      <!-- Cylinder B extends 1.2 m from the mast axis in +X. -->
+      <!-- <origin xyz="-0.02 0 0" rpy="0 ${pi/2} 0"/> -->
+      <origin xyz="${shooting_x/2} 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="${shooting_x} 0.12 0.03"/>
+      </geometry>
+      <material name="boom_orange">
+        <color rgba="0.95 0.45 0.08 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="${shooting_x/2} 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="${shooting_x} 0.12 0.03"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="${shooting_x/2} 0 0" rpy="0 0 0"/>
+      <mass value="3.0"/>
+      <inertia ixx="0.015" ixy="0" ixz="0"
+               iyy="0.3675" iyz="0" izz="0.3675"/>
+    </inertial>
+  </link>
+
+  <gazebo reference="shooting_link">
+    <material>Gazebo/Orange</material>
+  </gazebo>
+  
+
+
+
+  <!-- Planar Move Plugin (Simulates flawless omni-directional motion) -->
+  <gazebo>
+    <plugin name="object_controller" filename="libgazebo_ros_planar_move.so">
+      <ros>
+        <namespace>/</namespace>
+        <!-- Listen to the smoothed velocity instead of raw cmd_vel -->
+        <remapping>cmd_vel:=gazebo_cmd_vel</remapping>
+        <remapping>odom:=$(arg odom_topic)</remapping>
+      </ros>
+      <update_rate>100</update_rate>
+      <publish_rate>100</publish_rate>
+      <publish_odom>true</publish_odom>
+      <publish_odom_tf>$(arg publish_odom_tf)</publish_odom_tf>
+      <odometry_frame>$(arg odometry_frame)</odometry_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <covariance_x>0.0001</covariance_x>
+      <covariance_y>0.0001</covariance_y>
+      <covariance_yaw>0.01</covariance_yaw>
+    </plugin>
+  </gazebo>
+</robot>

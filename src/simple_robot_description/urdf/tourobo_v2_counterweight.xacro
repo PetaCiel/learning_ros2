@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<robot name="odm_robot" xmlns:xacro="http://ros.org/wiki/xacro">
+  <!-- Keep this variant as a thin wrapper so both v2 models share one geometry. -->
+  <xacro:arg name="counterweight_enabled" default="true"/>
+  <xacro:include filename="tourobo_v2.xacro"/>
+</robot>

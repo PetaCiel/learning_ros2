@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<root main_tree_to_execute="BehaviorTree">
+    <!-- ////////// -->
+    <BehaviorTree ID="BehaviorTree">
+        <Sequence>
+            <Action ID="Move" To="A"/>
+            <Fallback>
+                <Action ID="Pick" subject="x"/>
+                <RetryUntilSuccessful num_attempts="1">
+                    <Action ID="Pick" subject="x"/>
+                </RetryUntilSuccessful>
+            </Fallback>
+            <Action ID="Move" To="B"/>
+        </Sequence>
+    </BehaviorTree>
+    <!-- ////////// -->
+    <TreeNodesModel>
+        <Action ID="ClosedDoor"/>
+        <Action ID="Drop">
+            <input_port name="Subject"/>
+        </Action>
+        <Action ID="LightOn">
+            <input_port name="time"/>
+        </Action>
+        <Action ID="Move">
+            <input_port name="To"/>
+        </Action>
+        <Condition ID="ObjectFound"/>
+        <Action ID="OpenDoor"/>
+        <Action ID="Pick">
+            <input_port name="subject"/>
+        </Action>
+        <Action ID="RaiseTheFlag"/>
+        <Action ID="Rotate">
+            <input_port name="To_deg"/>
+        </Action>
+        <Action ID="SearchOject"/>
+        <Action ID="Wait">
+            <input_port name="time"/>
+        </Action>
+    </TreeNodesModel>
+    <!-- ////////// -->
+</root>

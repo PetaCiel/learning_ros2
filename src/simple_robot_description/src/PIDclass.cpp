@@ -3,7 +3,7 @@
 
 PID::PID()
 {
-    Kp = 3.0;
+    Kp = 1.0;
     Ki = 0.0;
     Kd = 0.0;
     int_time = 0.1;

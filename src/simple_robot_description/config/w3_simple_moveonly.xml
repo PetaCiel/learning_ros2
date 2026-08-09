@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<root main_tree_to_execute="BehaviorTree">
+    <!-- ////////// -->
+    <BehaviorTree ID="BehaviorTree">
+        <Sequence>
+            <Action ID="MovePID" x="2" y="0"/>
+            <Action ID="MovePID" x="2" y="2"/>
+            <Action ID="MovePID" x="0" y="2"/>
+            <Action ID="MovePID" x="0" y="0"/>
+        </Sequence>
+    </BehaviorTree>
+    <!-- ////////// -->
+    <TreeNodesModel>
+        <Action ID="Move">
+            <input_port name="speed"/>
+            <input_port name="time"/>
+        </Action>
+        <Action ID="MovePID">
+            <input_port name="x"/>
+            <input_port name="y"/>
+        </Action>
+        <Action ID="Rotate">
+            <input_port name="speed"/>
+            <input_port name="time"/>
+        </Action>
+        <Action ID="RotatePID">
+            <input_port name="rad"/>
+        </Action>
+    </TreeNodesModel>
+    <!-- ////////// -->
+</root>

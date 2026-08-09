@@ -1,0 +1,15 @@
+<root main_tree_to_execute="MainTree">
+    <BehaviorTree ID="MainTree">
+        <!-- Sequenceは子ノードを上から順に実行し、全てSUCCESSならSUCCESSを返す -->
+        <Sequence name="Robot_Sequence">
+            <!-- 1. A地点へ移動 -->
+            <MoveTo target="1.0, 0.0" />
+            
+            <!-- 2. レーダーを3秒間スキャン (ダミーのTopic送信) -->
+            <SpinRadar duration="3.0" />
+            
+            <!-- 3. B地点へ移動 -->
+            <MoveTo target="2.0, 2.0" />
+        </Sequence>
+    </BehaviorTree>
+</root>

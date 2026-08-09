@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<robot name="box_robot">
+  
+  <link name="base_link">
+    <visual>
+      <geometry>
+        <box size="0.5 0.5 0.2"/>
+      </geometry>
+      <material name="blue">
+        <color rgba="0.0 0.0 1.0 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.5 0.5 0.2"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="1.0"/>
+      <!-- 箱(0.5x0.5x0.2)の慣性モーメント -->
+      <inertia ixx="0.024" ixy="0.0" ixz="0.0" iyy="0.024" iyz="0.0" izz="0.041"/>
+    </inertial>
+  </link>
+
+  <gazebo>
+    <plugin name="planar_move" filename="libgazebo_ros_planar_move.so">
+      <ros>
+        <!-- 必要に応じてネームスペースを設定 -->
+        <namespace>/</namespace>
+        <!-- トピック名のリマッピング -->
+        <remapping>cmd_vel:=cmd_vel</remapping>
+        <remapping>odom:=odom</remapping>
+      </ros>
+      
+      <update_rate>100.0</update_rate>
+      <publish_rate>50.0</publish_rate>
+      
+      <!-- odomとtfの出力設定 -->
+      <publish_odom>true</publish_odom>
+      <publish_odom_tf>true</publish_odom_tf>
+      
+      <odometry_frame>odom</odometry_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      
+      <covariance_x>0.0001</covariance_x>
+      <covariance_y>0.0001</covariance_y>
+      <covariance_yaw>0.01</covariance_yaw>
+    </plugin>
+  </gazebo>
+  
+  <!-- Gazebo上での色指定 -->
+  <gazebo reference="base_link">
+    <material>Gazebo/Blue</material>
+  </gazebo>
+
+</robot>

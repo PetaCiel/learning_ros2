@@ -1,0 +1,52 @@
+<?xml version="1.0" ?>
+
+<sdf version="1.7">
+
+<model name="tourobo_field">
+
+  <static>true</static>
+
+  <link name="link">
+
+    <visual name="visual">
+
+      <geometry>
+
+        <mesh>
+
+          <uri>meshes/field.stl</uri>
+          <scale>0.001 0.001 0.001</scale>
+
+        </mesh>
+
+      </geometry>
+
+      <material>
+
+        <ambient>0 1 0 1</ambient>
+
+        <diffuse>0 1 0 1</diffuse>
+
+      </material>
+    </visual>
+
+    <collision name="collision">
+
+      <geometry>
+
+        <mesh>
+
+          <uri>meshes/field.stl</uri>
+          <scale>0.001 0.001 0.001</scale>
+
+        </mesh>
+
+      </geometry>
+
+    </collision>
+
+  </link>
+
+</model>
+
+</sdf>

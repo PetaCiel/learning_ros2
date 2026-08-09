@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<root main_tree_to_execute="BehaviorTree">
+    <!-- ////////// -->
+    <BehaviorTree ID="BehaviorTree">
+        <RetryUntilSuccessful num_attempts="3">
+            <Action ID="Move" To="A"/>
+        </RetryUntilSuccessful>
+    </BehaviorTree>
+    <!-- ////////// -->
+    <TreeNodesModel>
+        <Action ID="Drop">
+            <input_port name="Subject"/>
+        </Action>
+        <Action ID="LightOn">
+            <input_port name="time"/>
+        </Action>
+        <Action ID="Move">
+            <input_port name="To"/>
+        </Action>
+        <Condition ID="ObjectFound"/>
+        <Action ID="Pick">
+            <input_port name="subject"/>
+        </Action>
+        <Action ID="Rotate">
+            <input_port name="To_deg"/>
+        </Action>
+        <Action ID="SearchOject"/>
+        <Action ID="Wait">
+            <input_port name="time"/>
+        </Action>
+    </TreeNodesModel>
+    <!-- ////////// -->
+</root>
